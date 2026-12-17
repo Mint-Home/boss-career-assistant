@@ -1,0 +1,39 @@
+{
+  "$schema": "https://catalog.msh.team/misc/kimi.plugin.schema.json",
+  "name": "boss-career-assistant",
+  "version": "0.1.0+local.20261210-110759",
+  "description": "读取 BOSS 直聘 PC Web 与手机 App 岗位、收藏与聊天元数据，按真实简历生成定制简历，并在统一评分流程中推荐和收藏适配岗位。",
+  "keywords": [
+    "BOSS直聘",
+    "求职",
+    "简历",
+    "岗位匹配",
+    "自动收藏"
+  ],
+  "author": "Local developer",
+  "license": "MIT",
+  "skillInstructions": "",
+  "interface": {
+    "displayName": "BOSS 求职助手",
+    "shortDescription": "在 Kimi 里使用 BOSS 求职助手",
+    "longDescription": "读取 BOSS 直聘收藏与聊天历史，按真实简历生成岗位定制简历，并结合求职偏好及历史互动推荐和收藏适配岗位。",
+    "developerName": "Local developer",
+    "websiteURL": "",
+    "iconUrl": "",
+    "category": "PRODUCTIVITY",
+    "defaultLocale": "zh-CN",
+    "locales": "./locales/",
+    "tryPrompts": [
+      "初始化我的求职资料",
+      "为收藏列表里未投递的岗位生成定制简历",
+      "推荐并收藏与我适配的岗位"
+    ],
+    "skillOverrides": {
+      "boss-career-assistant": {
+        "displayName": "BOSS 求职助手",
+        "description": "在 Kimi 里使用 BOSS 求职助手"
+      }
+    }
+  },
+  "skills": "./skills/"
+}

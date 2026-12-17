@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOSS 求职助手</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .boss-board { width: 100%; padding: var(--kimi-space-4) var(--kimi-space-4) var(--kimi-space-5); color: var(--kimi-color-text-primary); font-family: var(--kimi-font-sans); }
+    .board-header { min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--kimi-space-4); }
+    .board-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+    .board-subtitle { margin: var(--kimi-space-1) 0 0; color: var(--kimi-color-text-secondary); font-size: 12px; line-height: 18px; }
+    .saved-at { color: var(--kimi-color-text-tertiary); font-size: 12px; line-height: 18px; text-align: right; }
+    .board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--kimi-space-3); margin-top: var(--kimi-space-3); }
+    .board-toolbar .kimi-segmented { max-width: 100%; overflow-x: auto; }
+    .refresh-label { margin-right: var(--kimi-space-2); color: var(--kimi-color-text-secondary); font-size: 12px; }
+    .summary-line { margin: var(--kimi-space-3) 0 0; color: var(--kimi-color-text-secondary); font-size: 14px; line-height: 22px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--kimi-space-3); margin-top: var(--kimi-space-4); }
+    .metric { min-width: 0; border-top: 1px solid var(--kimi-color-border); padding-top: var(--kimi-space-3); }
+    .metric-label { color: var(--kimi-color-text-secondary); font-size: 12px; }
+    .metric-value { display: block; margin-top: var(--kimi-space-1); font-size: 32px; line-height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .metric-note { display: block; color: var(--kimi-color-text-tertiary); font-size: 12px; line-height: 18px; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--kimi-space-4); margin-top: var(--kimi-space-4); }
+    .kimi-panel { padding: var(--kimi-space-4); }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--kimi-space-3); margin-bottom: var(--kimi-space-3); }
+    .section-heading h2, .section-heading h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 500; }
+    .section-heading span { color: var(--kimi-color-text-tertiary); font-size: 12px; }
+    .channel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--kimi-space-3); align-items: center; border-top: 1px solid var(--kimi-color-border); padding: var(--kimi-space-3) 0; }
+    .channel-row:first-of-type { border-top: 0; padding-top: 0; }
+    .channel-name { font-size: 14px; font-weight: 500; }
+    .channel-meta { margin-top: var(--kimi-space-1); color: var(--kimi-color-text-secondary); font-size: 12px; line-height: 18px; }
+    .stage-list { display: grid; gap: var(--kimi-space-3); }
+    .stage-row { display: grid; grid-template-columns: 88px minmax(80px, 1fr) 28px; align-items: center; gap: var(--kimi-space-2); font-size: 12px; }
+    .stage-track { height: 6px; border-radius: var(--kimi-radius-full); background: var(--kimi-color-surface-muted); overflow: hidden; }
+    .stage-fill { height: 100%; border-radius: inherit; background: var(--kimi-chart-1); }
+    .stage-count { text-align: right; font-variant-numeric: tabular-nums; }
+    .account-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kimi-space-3); margin-top: var(--kimi-space-4); border-top: 1px solid var(--kimi-color-border); padding-top: var(--kimi-space-3); }
+    .account-strip span { display: block; color: var(--kimi-color-text-secondary); font-size: 12px; }
+    .account-strip strong { display: block; margin-top: var(--kimi-space-1); font-size: 20px; font-weight: 500; }
+    .empty-state { border: 1px dashed var(--kimi-color-border); border-radius: var(--kimi-radius-panel); padding: var(--kimi-space-6); text-align: center; }
+    .empty-state h2 { margin: 0; font-size: 17px; font-weight: 500; }
+    .empty-state p { max-width: 620px; margin: var(--kimi-space-2) auto 0; color: var(--kimi-color-text-secondary); font-size: 14px; line-height: 22px; }
+    .empty-state .kimi-button { margin-top: var(--kimi-space-4); }
+    .table-wrap { overflow-x: auto; }
+    .jobs-table { min-width: 900px; }
+    .jobs-table th { white-space: nowrap; }
+    .jobs-table td { vertical-align: middle; }
+    .job-link { max-width: 240px; border: 0; padding: 0; background: transparent; color: var(--kimi-color-text-primary); text-align: left; }
+    .job-link strong { display: block; overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .job-link span { display: block; overflow: hidden; margin-top: var(--kimi-space-1); color: var(--kimi-color-text-secondary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .job-row.is-selected { background: var(--kimi-color-surface-muted); }
+    .job-detail-row > td { padding: 0; }
+    .total-score { font-size: 17px; font-weight: 500; }
+    .gap-score { color: var(--kimi-color-danger); font-variant-numeric: tabular-nums; }
+    .detail-panel { margin: 0; border-top: 1px solid var(--kimi-color-border); padding: var(--kimi-space-4); }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--kimi-space-4); }
+    .detail-head h2 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 500; }
+    .detail-head p { margin: var(--kimi-space-1) 0 0; color: var(--kimi-color-text-secondary); font-size: 14px; }
+    .score-equation { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--kimi-space-2); margin-top: var(--kimi-space-4); }
+    .score-part { border-left: 1px solid var(--kimi-color-border); padding-left: var(--kimi-space-3); }
+    .score-part:first-child { border-left: 0; padding-left: 0; }
+    .score-part span { display: block; color: var(--kimi-color-text-secondary); font-size: 12px; }
+    .score-part strong { display: block; margin-top: var(--kimi-space-1); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .score-part.score-penalty strong { color: var(--kimi-color-danger); }
+    .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--kimi-space-4); margin-top: var(--kimi-space-4); }
+    .evidence-block h3 { margin: 0 0 var(--kimi-space-2); font-size: 14px; font-weight: 500; }
+    .evidence-block p, .evidence-block li { color: var(--kimi-color-text-secondary); font-size: 14px; line-height: 22px; }
+    .evidence-block p { margin: 0; }
+    .evidence-block ul { margin: 0; padding-left: var(--kimi-space-5); }
+    .gap-penalty-section { margin-top: var(--kimi-space-4); border-top: 1px solid var(--kimi-color-border); padding-top: var(--kimi-space-4); }
+    .gap-penalty-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--kimi-space-3); }
+    .gap-penalty-heading h3 { margin: 0; font-size: 14px; font-weight: 500; }
+    .gap-penalty-heading span { color: var(--kimi-color-text-secondary); font-size: 12px; }
+    .gap-penalty-note { margin: var(--kimi-space-2) 0 0; color: var(--kimi-color-text-secondary); font-size: 14px; line-height: 22px; }
+    .gap-penalty-list { margin-top: var(--kimi-space-2); }
+    .gap-penalty-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--kimi-space-4); border-top: 1px solid var(--kimi-color-border); padding: var(--kimi-space-3) 0; }
+    .gap-penalty-item h4 { margin: 0; font-size: 14px; line-height: 22px; font-weight: 500; }
+    .gap-penalty-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--kimi-space-2); margin-bottom: var(--kimi-space-2); }
+    .gap-penalty-source { color: var(--kimi-color-text-tertiary); font-size: 12px; }
+    .gap-penalty-item dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--kimi-space-1) var(--kimi-space-3); margin: var(--kimi-space-2) 0 0; font-size: 14px; line-height: 22px; }
+    .gap-penalty-item dt { color: var(--kimi-color-text-tertiary); }
+    .gap-penalty-item dd { margin: 0; color: var(--kimi-color-text-secondary); }
+    .gap-deduction { align-self: start; color: var(--kimi-color-danger); font-size: 20px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .detail-actions { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--kimi-space-3); margin-top: var(--kimi-space-4); border-top: 1px solid var(--kimi-color-border); padding-top: var(--kimi-space-4); }
+    .detail-actions .kimi-field { min-width: 150px; }
+    .detail-actions .evidence-input { flex: 1; min-width: 240px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--kimi-space-4); }
+    .settings-grid .kimi-textarea { min-height: 96px; resize: vertical; }
+    .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--kimi-space-4); margin-top: var(--kimi-space-4); }
+    .inline-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kimi-space-3); margin-top: var(--kimi-space-4); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kimi-space-4); }
+    .feature-item { min-width: 0; border-top: 1px solid var(--kimi-color-border); padding-top: var(--kimi-space-3); }
+    .feature-item h3 { margin: 0; font-size: 14px; line-height: 22px; font-weight: 500; }
+    .feature-item p { margin: var(--kimi-space-1) 0 0; color: var(--kimi-color-text-secondary); font-size: 12px; line-height: 20px; }
+    .pool-list { display: grid; gap: var(--kimi-space-3); }
+    .pool-row { position: relative; border-top: 1px solid var(--kimi-color-border); padding: var(--kimi-space-3) 0; }
+    .pool-row:first-child { border-top: 0; }
+    .pool-row h3 { margin: 0; padding-right: 100px; font-size: 14px; font-weight: 500; }
+    .pool-row p { margin: var(--kimi-space-1) 0 0; color: var(--kimi-color-text-secondary); font-size: 12px; line-height: 18px; }
+    .pool-row .row-actions { position: absolute; top: var(--kimi-space-2); right: 0; opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--t-fast) var(--ease-out); }
+    .pool-row:hover .row-actions, .pool-row:focus-within .row-actions { opacity: 1; visibility: visible; }
+    .rule-list { margin: 0; padding-left: var(--kimi-space-5); color: var(--kimi-color-text-secondary); font-size: 14px; line-height: 24px; }
+    .status-note { margin-top: var(--kimi-space-3); color: var(--kimi-color-text-tertiary); font-size: 12px; line-height: 18px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-grid, .settings-grid, .evidence-grid, .feature-grid { grid-template-columns: 1fr; }
+      .score-equation { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--kimi-space-4); }
+      .inline-fields { grid-template-columns: 1fr; }
+      .board-toolbar, .settings-footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="boss-board" id="board">
+    <header class="board-header">
+      <div>
+        <h1 class="board-title">求职作战台</h1>
+        <p class="board-subtitle">真实岗位 · 可解释评分 · 本地资料</p>
+      </div>
+      <div class="saved-at" id="saved-at">尚未刷新</div>
+    </header>
+    <div class="board-toolbar">
+      <div class="kimi-segmented" role="tablist" aria-label="看板视图">
+        <button class="kimi-chip" role="tab" data-tab="overview" aria-selected="true">总览</button>
+        <button class="kimi-chip" role="tab" data-tab="jobs" aria-selected="false">推荐岗位</button>
+        <button class="kimi-chip" role="tab" data-tab="preferences" aria-selected="false">偏好与设置</button>
+      </div>
+      <div>
+        <span class="refresh-label" id="run-state">待刷新</span>
+        <button class="kimi-button kimi-button--primary" id="refresh-button">刷新本地数据</button>
+      </div>
+    </div>
+    <p class="summary-line" id="summary">读取本机求职资料后，这里会展示真实岗位与推进状态。</p>
+    <main id="content" aria-live="polite"></main>
+  </div>
+
+  <script>
+    const host = window.DaimonWidget || {};
+    const HOST_WORKSPACE = typeof host.workspacePath === "string" ? host.workspacePath : "";
+    const STAGES = ["未推进", "已制作简历", "已投递简历", "待回复", "已回复"];
+    const emptyData = {
+      summary: "尚未读取本地资料。点击“刷新本地数据”开始。",
+      savedAt: "",
+      settings: { target_roles: [], target_keywords: [], skills: [], preferred_locations: [], acceptable_locations: [], excluded_keywords: [], excluded_companies: [], remote_only: false, min_salary_k: null, minimum_score: 60, snapshot_retention_days: 7, scoring_weights: {}, related_role_scoring: {}, large_company_scoring: {}, gap_scoring: {} },
+      discovery: { roleCount: 0, totalSearches: 0, cityFilterAtSearch: false },
+      scoring: { count: 0, displayCount: 0, recommendedCount: 0, semanticCompleteCount: 0, minimumScore: 60, autoFavoriteEnabled: false },
+      recommendationArchive: { totalCount: 0, stageDistribution: {}, stages: STAGES },
+      recommendations: [],
+      channels: { pcWeb: { status: "available", jobCount: 0 }, mobileApp: { status: "waiting_for_device", jobCount: 0, message: "等待手机环境" } },
+      preferencePool: [],
+      preferenceStrategy: { poolCount: 0, hitCount: 0, aboveThresholdCount: 0, rules: {} },
+      preferenceAction: null,
+      excludedRecommendations: [],
+      recommendationAction: null,
+      stageAction: null,
+      accountJobs: { status: "idle", appliedCount: 0, favoritesCount: 0, applied: [], favorites: [] },
+      notes: []
+    };
+    let currentData = emptyData;
+    let activeTab = "overview";
+    let selectedJobId = "";
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function num(value) { return Number.isFinite(Number(value)) ? Number(value) : 0; }
+    function arr(value) { return Array.isArray(value) ? value : []; }
+    function lines(value) { return arr(value).join("\n"); }
+    function safeUrl(value) {
+      try { const url = new URL(String(value || "")); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; }
+      catch { return ""; }
+    }
+    function formatTime(value) {
+      if (!value) return "尚未刷新";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : `更新于 ${date.toLocaleString("zh-CN", { hour12: false })}`;
+    }
+    function statusBadge(text, kind = "") {
+      return `<span class="kimi-status ${kind ? `kimi-status--${kind}` : ""}">${esc(text)}</span>`;
+    }
+    function mobileLabel(status) {
+      return ({ connected: "设备已连接", disabled: "通道已停用", adb_not_found: "未检测到 ADB", waiting_for_device: "等待手机环境", device_selection_required: "需要选择设备", needs_user_action: "请接管验证", capture_failed: "界面采集失败", connection_error: "连接异常" })[status] || "等待连接";
+    }
+    function jobKey(job) { return String(job?.job_id || ""); }
+    function selectedJob() {
+      return currentData.recommendations.find((job) => jobKey(job) === selectedJobId) || currentData.recommendations[0] || null;
+    }
+    function metric(label, value, note) {
+      return `<div class="metric"><span class="metric-label">${esc(label)}</span><strong class="metric-value">${esc(value)}</strong><span class="metric-note">${esc(note)}</span></div>`;
+    }
+    function renderWeightPolicy(settings) {
+      const weights = settings.scoring_weights || {};
+      const related = settings.related_role_scoring || {};
+      const company = settings.large_company_scoring || {};
+      const gaps = settings.gap_scoring || {};
+      const severity = gaps.severity_weights || {};
+      const labels = [["role", "岗位方向"], ["skills", "技能"], ["keywords", "关键词"], ["location", "地点"], ["responsibilities", "职责适配"], ["domain", "项目领域"], ["experience", "经验条件"]];
+      const weightText = labels.map(([key, label]) => `${label} ${hasScoreField(weights, key) ? formatScore(weights[key]) : "—"}`).join(" · ");
+      return `<section class="kimi-panel" style="margin-top:var(--kimi-space-4)"><div class="section-heading"><h2>当前评分权重</h2><span>加权基础分满分 100</span></div><p class="summary-line" style="margin-top:0">${esc(weightText)}</p><div class="status-note">关联岗位封顶 ${hasScoreField(related, "max_bonus") ? formatScore(related.max_bonus) : "—"} 分 · 意向公司封顶 ${hasScoreField(company, "max_bonus") ? formatScore(company.max_bonus) : "—"} 分 · 缺口扣分：资格 ${hasScoreField(severity, "critical") ? formatScore(severity.critical) : "—"}／核心 ${hasScoreField(severity, "major") ? formatScore(severity.major) : "—"}／一般 ${hasScoreField(severity, "minor") ? formatScore(severity.minor) : "—"}／待确认 ${hasScoreField(severity, "unconfirmed") ? formatScore(severity.unconfirmed) : "—"}，合计封顶 ${hasScoreField(gaps, "max_penalty") ? formatScore(gaps.max_penalty) : "—"} 分</div><p class="kimi-meta">履历证据优先，外部偏好降权；页面只展示评分脚本结果，不重新计算总分。</p></section>`;
+    }
+    function renderFeatureOverview() {
+      const features = [
+        ["双通道岗位发现", "汇总 PC Web 与手机 App 岗位、收藏及聊天元数据，按真实 job_id 合并去重。"],
+        ["完整 JD 与语义评估", "依据真实履历和项目证据逐岗评估，资料不完整的岗位不伪报匹配。"],
+        ["可解释评分与缺口", "展示七项加权、关联与意向公司加分，以及个人资料对岗位要求的缺口扣分。"],
+        ["定向简历生成", "按岗位 JD 生成六类简历文件，绑定内容方案、作品集路由与视觉复核。"],
+        ["偏好池与求职推进", "维护偏好岗位及关联证据，跟踪未推进、简历、投递和回复阶段。"],
+        ["每日任务与数据治理", "支持定时只读流程、断点恢复和快照期限清理，不自动收藏、投递或发消息。"],
+      ];
+      return `<section class="kimi-panel" style="margin-top:var(--kimi-space-4)"><div class="section-heading"><h2>主要功能</h2><span>从岗位发现到求职推进</span></div><div class="feature-grid">${features.map(([title, description]) => `<article class="feature-item"><h3>${esc(title)}</h3><p>${esc(description)}</p></article>`).join("")}</div></section>`;
+    }
+    function renderWeeklyCleanup() {
+      const weekly = currentData.weeklyCleanup || {};
+      const labels = { completed: "已完成", preview: "仅预览", deferred: "未到执行时间", blocked: "已安全停止", not_run: "尚未运行" };
+      const status = weekly.status || "not_run";
+      const kind = status === "completed" ? "positive" : status === "blocked" ? "danger" : "warning";
+      return `<section class="kimi-panel" style="margin-top:var(--kimi-space-4)"><div class="section-heading"><h2>每周推荐池清理</h2>${statusBadge(labels[status] || status, kind)}</div><p class="summary-line" style="margin-top:0">${esc(weekly.summary || "尚未运行")}</p><div class="status-note">${esc(weekly.schedule || "每周日 14:17")} · ${esc(weekly.timezone || "Asia/Shanghai")} · 下次允许执行 ${esc(weekly.nextEligibleAt || weekly.firstApplyAt || "—")}</div><p class="kimi-meta">有交换 ${num(weekly.exchangeCount)} · 偏好新增 ${num(weekly.preferenceAddedCount)} · 保留 ${num(weekly.retainedCount)} · 移出当前推荐 ${num(weekly.removedCount)}。累计档案、简历和投递证据始终保留。</p></section>`;
+    }
+    function renderOverview() {
+      const scoring = currentData.scoring || {};
+      const archive = currentData.recommendationArchive || {};
+      const channels = currentData.channels || {};
+      const account = currentData.accountJobs || {};
+      const settings = currentData.settings || {};
+      const distribution = archive.stageDistribution || {};
+      const maxStage = Math.max(1, ...STAGES.map((stage) => num(distribution[stage])));
+      const roles = arr(settings.target_roles);
+      return `
+        <section class="metric-grid" aria-label="求职数据总览">
+          ${metric("初筛岗位", num(scoring.displayCount), `共 ${num(scoring.count)} 条评分记录`)}
+          ${metric("达到推荐线", num(scoring.recommendedCount), `推荐线 ${num(scoring.minimumScore)} 分`)}
+          ${metric("完成语义评估", num(scoring.semanticCompleteCount), "基于真实简历证据")}
+          ${metric("累计推荐档案", num(archive.totalCount), "旧岗位不会因本轮缺席而删除")}
+        </section>
+        ${renderFeatureOverview()}
+        ${renderWeeklyCleanup()}
+        ${renderWeightPolicy(settings)}
+        <div class="overview-grid">
+          <section class="kimi-panel">
+            <div class="section-heading"><h2>双通道状态</h2><span>来源不额外加分</span></div>
+            <div class="channel-row"><div><div class="channel-name">PC Web</div><div class="channel-meta">${num(channels.pcWeb?.jobCount)} 个岗位 · 全国搜索与账号期望岗位纯推荐</div></div>${statusBadge("只读通道", "positive")}</div>
+            <div class="channel-row"><div><div class="channel-name">手机 App</div><div class="channel-meta">${num(channels.mobileApp?.jobCount)} 个岗位 · ${esc(channels.mobileApp?.message || mobileLabel(channels.mobileApp?.status))}</div></div>${statusBadge(mobileLabel(channels.mobileApp?.status), channels.mobileApp?.status === "connected" ? "positive" : "warning")}</div>
+            <div class="account-strip">
+              <div><span>已投递</span><strong>${num(account.appliedCount)}</strong></div>
+              <div><span>感兴趣</span><strong>${num(account.favoritesCount)}</strong></div>
+              <div><span>偏好池</span><strong>${num(currentData.preferenceStrategy?.poolCount)}</strong></div>
+            </div>
+          </section>
+          <section class="kimi-panel">
+            <div class="section-heading"><h2>推进阶段</h2><span>只按明确证据更新</span></div>
+            <div class="stage-list">${STAGES.map((stage) => {
+              const count = num(distribution[stage]);
+              return `<div class="stage-row"><span>${stage}</span><div class="stage-track" aria-hidden="true"><div class="stage-fill" style="width:${Math.round(count / maxStage * 100)}%"></div></div><span class="stage-count">${count}</span></div>`;
+            }).join("")}</div>
+          </section>
+        </div>
+        ${currentData.recommendations.length === 0 ? `<section class="empty-state" style="margin-top:var(--kimi-space-4)"><h2>还没有可展示的岗位</h2><p>${roles.length ? "当前没有评分结果。请通过 BOSS 求职助手同步真实岗位，再刷新看板。" : "先完善目标岗位方向，再通过 BOSS 求职助手读取真实岗位。看板不会生成示例岗位。"}</p><button class="kimi-button kimi-button--secondary" data-goto="preferences">${roles.length ? "检查求职偏好" : "完善求职偏好"}</button></section>` : `<section class="kimi-panel" style="margin-top:var(--kimi-space-4)"><div class="section-heading"><h2>当前求职方向</h2><span>${roles.length} 个目标岗位</span></div><p class="summary-line" style="margin-top:0">${esc(roles.join("、") || "尚未设置")}</p><div class="status-note">首选城市：${esc(arr(settings.preferred_locations).join("、") || "未设置")} · 自动收藏：${scoring.autoFavoriteEnabled ? "规则已启用" : "已关闭"}</div></section>`}`;
+    }
+    function hasScoreField(job, field) {
+      return Object.prototype.hasOwnProperty.call(job, field) && job[field] !== null && job[field] !== "" && Number.isFinite(Number(job[field]));
+    }
+    function formatScore(value) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return "—";
+      return Number.isInteger(number) ? String(number) : String(Number(number.toFixed(2)));
+    }
+    function gapScoreState(job) {
+      const available = hasScoreField(job, "score_before_gap_penalty") && hasScoreField(job, "gap_penalty") && hasScoreField(job, "score");
+      const complete = job.semantic_status === "complete";
+      return {
+        available,
+        complete,
+        before: hasScoreField(job, "score_before_gap_penalty") ? formatScore(job.score_before_gap_penalty) : "尚未重算",
+        penalty: !available ? "尚未重算" : !complete ? "待评估" : `−${formatScore(job.gap_penalty)}`,
+        after: available ? formatScore(job.score) : "尚未重算",
+      };
+    }
+    function renderGapPenalty(job, state) {
+      if (!state.available) {
+        return `<section class="gap-penalty-section"><div class="gap-penalty-heading"><h3>个人资料与岗位要求缺口</h3><span>尚未重算</span></div><p class="gap-penalty-note">这条旧记录尚未按缺口规则重算。刷新本地数据后，将在这里展示实际扣分与逐项依据。</p></section>`;
+      }
+      if (!state.complete) {
+        return `<section class="gap-penalty-section"><div class="gap-penalty-heading"><h3>个人资料与岗位要求缺口</h3><span>待语义评估</span></div><p class="gap-penalty-note">完成语义评估后计算缺口扣分；当前不会把缺口默认为 0 分。</p></section>`;
+      }
+      const details = arr(job.gap_penalty_details);
+      const capNote = hasScoreField(job, "gap_penalty_raw") && hasScoreField(job, "gap_penalty_cap") && num(job.gap_penalty_raw) > num(job.gap_penalty)
+        ? `原始缺口合计 ${formatScore(job.gap_penalty_raw)} 分，按 ${formatScore(job.gap_penalty_cap)} 分封顶规则，实际扣除 ${formatScore(job.gap_penalty)} 分。`
+        : `缺口扣分由评分流程计算，本页面只展示结果，不重新推断。`;
+      return `<section class="gap-penalty-section">
+        <div class="gap-penalty-heading"><h3>个人资料与岗位要求缺口</h3><span>实际扣分 −${formatScore(job.gap_penalty)} · 扣分后 ${formatScore(job.score)}</span></div>
+        <p class="gap-penalty-note">${esc(capNote)}</p>
+        ${details.length ? `<div class="gap-penalty-list">${details.map((item) => {
+          const severity = String(item.severity || "");
+          const statusKind = severity === "critical" ? "danger" : severity === "minor" ? "" : "warning";
+          const sourceLabel = item.source === "legacy_gap_classification" ? "既有语义缺口规则迁移" : "逐项语义评估";
+          return `<article class="gap-penalty-item"><div><div class="gap-penalty-meta">${statusBadge(item.severity_label || severity || "未标注级别", statusKind)}<span class="gap-penalty-source">${esc(sourceLabel)}</span></div><h4>${esc(item.gap || "未填写缺口")}</h4><dl><dt>岗位要求</dt><dd>${esc(item.requirement || "未填写")}</dd><dt>扣分理由</dt><dd>${esc(item.rationale || "未填写")}</dd></dl></div><strong class="gap-deduction">−${hasScoreField(item, "score") ? formatScore(item.score) : "—"}</strong></article>`;
+        }).join("")}</div>` : `<p class="gap-penalty-note">无缺口扣分：完整语义评估未发现需要扣分的个人资料缺口。</p>`}
+      </section>`;
+    }
+    function renderJobDetail(job) {
+      if (!job) return "";
+      const url = safeUrl(job.url);
+      const evidence = arr(job.evidence);
+      const preferenceEvidence = arr(job.preference_evidence);
+      const gapState = gapScoreState(job);
+      const weighted = job.weighted_score_components || {};
+      const weightedText = [["role", "岗位"], ["skills", "技能"], ["keywords", "关键词"], ["location", "地点"], ["responsibilities", "职责"], ["domain", "领域"], ["experience", "经验"]].map(([key, label]) => `${label} ${hasScoreField(weighted, key) ? formatScore(weighted[key]) : "—"}`).join(" · ");
+      return `<section class="kimi-panel detail-panel">
+        <div class="detail-head"><div><h2>${esc(job.title)}</h2><p>${esc(job.company)} · ${esc(job.location || "地点待读取")} · ${esc(job.stage || "未推进")}</p></div>${statusBadge(job.recommended ? "达到推荐线" : job.semantic_status === "missing" ? "待语义评估" : "未达推荐线", job.recommended ? "positive" : "warning")}</div>
+        <div class="score-equation">
+          <div class="score-part"><span>规则原始分</span><strong>${formatScore(job.rule_score)}</strong></div>
+          <div class="score-part"><span>语义原始分</span><strong>${formatScore(job.semantic_score)}</strong></div>
+          <div class="score-part"><span>加权基础分</span><strong>${formatScore(job.base_score)}</strong></div>
+          <div class="score-part"><span>关联岗位加权</span><strong>+${formatScore(job.related_role_bonus)}</strong></div>
+          <div class="score-part"><span>意向公司加权</span><strong>+${formatScore(job.large_company_bonus)}</strong></div>
+          <div class="score-part"><span>扣分前总分</span><strong>${gapState.before}</strong></div>
+          <div class="score-part score-penalty"><span>缺口扣分</span><strong>${gapState.penalty}</strong></div>
+          <div class="score-part"><span>扣分后总分</span><strong>${gapState.after}</strong></div>
+        </div>
+        <p class="status-note">实际加权构成：${esc(weightedText)}</p>
+        <div class="evidence-grid">
+          <div class="evidence-block"><h3>语义评估与证据</h3><p>${esc(job.summary || "尚未完成语义评估；当前只展示规则初筛。")}</p>${evidence.length ? `<ul>${evidence.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}</div>
+          <div class="evidence-block"><h3>偏好岗位加权依据</h3>${preferenceEvidence.length ? `<ul>${preferenceEvidence.map((item) => `<li>${esc(item.source_job_title)} → ${esc(item.matched_role)}，+${num(item.score)}</li>`).join("")}</ul>` : `<p>暂无关联岗位加权记录。</p>`}</div>
+        </div>
+        ${renderGapPenalty(job, gapState)}
+        <div class="detail-actions">
+          <button type="button" class="kimi-button kimi-button--secondary" data-exclude-recommendation="${esc(jobKey(job))}" aria-label="将 ${esc(job.company)} ${esc(job.title)} 移出推荐池">移出推荐</button>
+          <button class="kimi-button kimi-button--secondary" id="preference-toggle" data-job-id="${esc(jobKey(job))}">${job.in_preference_pool ? "移出偏好池" : "加入偏好池"}</button>
+          ${url ? `<a class="kimi-button kimi-button--ghost" href="${esc(url)}" target="_blank" rel="noreferrer">打开原始岗位</a>` : ""}
+          <form id="stage-form" class="detail-actions" style="margin:0;border:0;padding:0">
+            <label class="kimi-field"><span class="kimi-label">推进阶段</span><select class="kimi-select" name="stage">${STAGES.map((stage) => `<option ${stage === (job.stage || "未推进") ? "selected" : ""}>${stage}</option>`).join("")}</select></label>
+            <label class="kimi-field evidence-input"><span class="kimi-label">阶段证据或备注</span><input class="kimi-input" name="evidence" placeholder="待回复／已回复必须填写明确证据"></label>
+            <button class="kimi-button kimi-button--secondary" type="submit">保存阶段</button>
+          </form>
+        </div>
+      </section>`;
+    }
+    function renderJobs() {
+      const jobs = currentData.recommendations || [];
+      if (!jobs.length) return `<section class="empty-state" style="margin-top:var(--kimi-space-4)"><h2>暂无岗位评分</h2><p>通过插件同步真实岗位后，这里会分别列出规则原始分、语义原始分、加权基础分、关联岗位加权、缺口扣分和扣分后总分。</p><button class="kimi-button kimi-button--secondary" data-goto="preferences">检查求职偏好</button></section>`;
+      return `<section class="kimi-panel" style="margin-top:var(--kimi-space-4)">
+        <div class="section-heading"><h2>岗位评分</h2><span>点击岗位展开详情 · 推荐不等于已收藏</span></div>
+        <div class="table-wrap"><table class="kimi-table jobs-table"><thead><tr><th>岗位 / 公司</th><th>规则原始</th><th>语义原始</th><th>基础分</th><th>关联</th><th>意向公司</th><th>缺口扣分</th><th>扣分后总分</th><th>阶段</th></tr></thead><tbody>${jobs.map((job) => {
+          const id = jobKey(job);
+          const expanded = id === selectedJobId;
+          const gapState = gapScoreState(job);
+          const row = `<tr class="job-row ${expanded ? "is-selected" : ""}"><td><button class="job-link" data-select-job="${esc(id)}" aria-expanded="${expanded}" aria-controls="job-detail-${esc(id)}"><strong>${job.job_number ? `${esc(job.job_number)} · ` : ""}${esc(job.title || "未命名岗位")}</strong><span>${esc(job.company || "公司未填写")}</span></button></td><td class="kimi-number">${formatScore(job.rule_score)}</td><td class="kimi-number">${formatScore(job.semantic_score)}</td><td class="kimi-number">${formatScore(job.base_score)}</td><td class="kimi-number">+${formatScore(job.related_role_bonus)}</td><td class="kimi-number">+${formatScore(job.large_company_bonus)}</td><td class="kimi-number gap-score">${gapState.penalty}</td><td class="kimi-number total-score">${gapState.after}</td><td>${esc(job.stage || "未推进")}</td></tr>`;
+          return row + (expanded ? `<tr class="job-detail-row" id="job-detail-${esc(id)}"><td colspan="9">${renderJobDetail(job)}</td></tr>` : "");
+        }).join("")}</tbody></table></div>
+      </section>`;
+    }
+    function renderPreferences() {
+      const settings = currentData.settings || {};
+      const pool = arr(currentData.preferencePool);
+      const excluded = arr(currentData.excludedRecommendations);
+      const strategy = currentData.preferenceStrategy || {};
+      const field = (name, label, value, hint) => `<label class="kimi-field"><span class="kimi-label">${label}</span><textarea class="kimi-textarea" name="${name}" aria-describedby="${name}-hint">${esc(lines(value))}</textarea><span class="kimi-meta" id="${name}-hint">${hint}</span></label>`;
+      return `<div class="overview-grid">
+        <section class="kimi-panel" style="margin-top:var(--kimi-space-4)">
+          <div class="section-heading"><h2>偏好岗位池</h2><span>${pool.length} 条 · 命中 ${num(strategy.hitCount)} 个岗位</span></div>
+          ${pool.length ? `<div class="pool-list">${pool.map((job, index) => `<article class="pool-row"><h3>${esc(job.company)} · ${esc(job.job_title)}</h3><p>${esc(job.role_family || "手动偏好岗位")} · ${num(job.hit_count)} 次命中 · ${num(job.above_threshold_count)} 个达到推荐线</p><p>${esc(arr(job.related_roles).join("、") || "暂无关联岗位")}</p><div class="kimi-row-actions row-actions"><button type="button" class="kimi-button kimi-button--secondary" data-remove-preference="${index}" aria-label="移出 ${esc(job.company)} ${esc(job.job_title)}">移出</button></div></article>`).join("")}</div>` : `<div class="empty-state"><h2>偏好池为空</h2><p>可在“推荐岗位”的详情中手动加入。偏好池只参与审核加权，不扩展岗位发现范围。</p></div>`}
+          <ul class="rule-list" style="margin-top:var(--kimi-space-4)"><li>${esc(strategy.rules?.scope || "仅按岗位标题关系加权")}</li><li>${esc(strategy.rules?.discovery || "偏好池不参与候选发现")}</li></ul>
+        </section>
+        <form class="kimi-panel" id="settings-form" style="margin-top:var(--kimi-space-4)">
+          <div class="section-heading"><h2>本地求职偏好</h2><span>保存后重新评分</span></div>
+          <div class="settings-grid">
+            ${field("target_roles", "目标岗位方向", settings.target_roles, "每行一项，生成全国搜索方向")}
+            ${field("skills", "真实技能标签", settings.skills, "只填写真实简历能够证实的能力")}
+            ${field("preferred_locations", "首选城市", settings.preferred_locations, "读取岗位详情后加权，不过滤搜索")}
+            ${field("acceptable_locations", "可接受城市", settings.acceptable_locations, "默认同首选城市均为 10 分")}
+            ${field("target_keywords", "岗位匹配关键词", settings.target_keywords, "用于评分，不单独生成宽泛搜索")}
+            ${field("excluded_keywords", "排除关键词", settings.excluded_keywords, "命中后不参与推荐")}
+          </div>
+          <div class="inline-fields">
+            <label class="kimi-field"><span class="kimi-label">推荐分数线</span><input class="kimi-input" type="number" name="minimum_score" min="0" step="1" value="${num(settings.minimum_score) || 60}"></label>
+            <label class="kimi-field"><span class="kimi-label">最低月薪 K</span><input class="kimi-input" type="number" name="min_salary_k" min="0" step="1" value="${settings.min_salary_k ?? ""}" placeholder="不设置"></label>
+            <label class="kimi-field"><span class="kimi-label">手机快照保留（天）</span><input class="kimi-input" type="number" name="snapshot_retention_days" min="1" max="365" step="1" required value="${num(settings.snapshot_retention_days) || 7}"><span class="kimi-meta">每日任务末尾清理；当前状态、断点与异常证据保留</span></label>
+            <label class="kimi-row" style="align-items:center;padding-top:var(--kimi-space-5)"><input class="kimi-switch" type="checkbox" name="remote_only" ${settings.remote_only ? "checked" : ""}>仅考虑远程岗位</label>
+          </div>
+          <div class="settings-footer"><span class="kimi-meta">只保存本地配置，不自动收藏、投递或发送消息；修改快照期限不会在保存时立即删除。</span><button class="kimi-button kimi-button--primary" type="submit">保存并重新评分</button></div>
+        </form>
+        <section class="kimi-panel" style="margin-top:var(--kimi-space-4);grid-column:1/-1">
+          <div class="section-heading"><h2>已移出推荐</h2><span>${excluded.length} 条 · 可恢复</span></div>
+          <p class="kimi-meta">仅终止后续简历生成与沟通；岗位历史、已有简历和发送证据均保留。恢复后由后续建队重新判断资格。</p>
+          ${excluded.length ? `<div class="pool-list">${excluded.map((job) => `<article class="pool-row"><h3>${esc(job.company || "公司未填写")} · ${esc(job.title || "未命名岗位")}</h3><p>移出时间：${esc(formatTime(job.excluded_at).replace("更新于 ", ""))}</p><p>${esc(job.reason || "用户手动移出推荐池")}</p><div class="kimi-row-actions row-actions"><button type="button" class="kimi-button kimi-button--secondary" data-restore-recommendation="${esc(job.job_id)}" aria-label="恢复 ${esc(job.company)} ${esc(job.title)} 的推荐资格">恢复推荐</button></div></article>`).join("")}</div>` : `<div class="empty-state"><h2>没有移出推荐的岗位</h2><p>可在岗位详情中点击“移出推荐”；该操作不会删除历史数据。</p></div>`}
+        </section>
+      </div>`;
+    }
+    function render(data) {
+      currentData = data && data.summary ? data : emptyData;
+      document.getElementById("saved-at").textContent = formatTime(currentData.savedAt);
+      document.getElementById("summary").textContent = currentData.summary;
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        const selected = button.dataset.tab === activeTab;
+        button.setAttribute("aria-selected", String(selected));
+        button.classList.toggle("is-selected", selected);
+      });
+      document.getElementById("content").innerHTML = activeTab === "jobs" ? renderJobs() : activeTab === "preferences" ? renderPreferences() : renderOverview();
+      renderStatus();
+    }
+    function renderStatus() {
+      const status = host.status || "idle";
+      const running = status === "running";
+      const labels = { idle: currentData.savedAt ? "已就绪" : "待刷新", running: "正在刷新", error: "运行失败", degraded: "部分可用", needs_input: "需要输入", cancelled: "已取消" };
+      const state = document.getElementById("run-state");
+      const button = document.getElementById("refresh-button");
+      if (state) state.textContent = labels[status] || status;
+      if (button) button.disabled = running;
+      document.querySelectorAll("button, input, select, textarea").forEach((control) => { if (control.id !== "refresh-button") control.disabled = running; });
+    }
+    function emit(payload) {
+      const summary = document.getElementById("summary");
+      if (typeof host.emit !== "function") {
+        if (summary) summary.textContent = "当前看板连接不可用，请重新打开看板后再试。";
+        return false;
+      }
+      try {
+        const workspace = HOST_WORKSPACE ? { workspacePath: HOST_WORKSPACE } : {};
+        host.emit("submit", { ...workspace, ...payload });
+        return true;
+      } catch {
+        if (summary) summary.textContent = "操作未能提交，请重新打开看板后再试。";
+        return false;
+      }
+    }
+    function bindControls() {
+      document.getElementById("refresh-button").addEventListener("click", () => emit({ operation: "refresh" }));
+      document.getElementById("board").addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-tab]");
+        const go = event.target.closest("[data-goto]");
+        const select = event.target.closest("[data-select-job]");
+        const remove = event.target.closest("[data-remove-preference]");
+        const exclude = event.target.closest("[data-exclude-recommendation]");
+        const restore = event.target.closest("[data-restore-recommendation]");
+        if (tab) { activeTab = tab.dataset.tab; render(currentData); }
+        if (go) { activeTab = go.dataset.goto; render(currentData); }
+        if (select) { selectedJobId = selectedJobId === select.dataset.selectJob ? "" : select.dataset.selectJob; activeTab = "jobs"; render(currentData); }
+        if (exclude) {
+          event.preventDefault();
+          const jobId = String(exclude.dataset.excludeRecommendation || "");
+          const job = currentData.recommendations.find((item) => jobKey(item) === jobId);
+          if (!job) {
+            document.getElementById("summary").textContent = "未找到这个岗位，请刷新本地数据后再试。";
+            return;
+          }
+          if (emit({ operation: "exclude_recommendation", job_id: jobId })) {
+            exclude.disabled = true;
+            exclude.textContent = "正在移出…";
+            exclude.setAttribute("aria-busy", "true");
+          }
+          return;
+        }
+        if (restore) {
+          event.preventDefault();
+          const jobId = String(restore.dataset.restoreRecommendation || "");
+          if (!jobId || !arr(currentData.excludedRecommendations).some((job) => String(job.job_id || "") === jobId)) {
+            document.getElementById("summary").textContent = "未找到这条排除记录，请刷新本地数据后再试。";
+            return;
+          }
+          if (emit({ operation: "restore_recommendation", job_id: jobId })) {
+            restore.disabled = true;
+            restore.textContent = "正在恢复…";
+            restore.setAttribute("aria-busy", "true");
+          }
+          return;
+        }
+        if (remove) {
+          event.preventDefault();
+          event.stopPropagation();
+          const job = currentData.preferencePool[Number(remove.dataset.removePreference)];
+          if (!job) {
+            document.getElementById("summary").textContent = "未找到这条偏好岗位，请刷新本地数据后再试。";
+            return;
+          }
+          const submitted = emit({ operation: "remove_preference", job_id: String(job.job_id || ""), company: String(job.company || ""), job_title: String(job.job_title || "") });
+          if (submitted) {
+            remove.disabled = true;
+            remove.textContent = "正在移出…";
+            remove.setAttribute("aria-busy", "true");
+          }
+          return;
+        }
+        const preference = event.target.closest("#preference-toggle");
+        if (preference) {
+          const job = selectedJob();
+          if (job) emit({ operation: job.in_preference_pool ? "remove_preference" : "add_preference", job_id: jobKey(job), company: String(job.company || ""), job_title: String(job.title || "") });
+        }
+      });
+      document.getElementById("board").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (event.target.id === "stage-form") {
+          const form = new FormData(event.target);
+          const job = selectedJob();
+          const stage = String(form.get("stage") || "未推进");
+          const evidence = String(form.get("evidence") || "").trim();
+          if (!job) return;
+          if (["待回复", "已回复"].includes(stage) && !evidence) {
+            const input = event.target.querySelector("[name=evidence]");
+            input.setCustomValidity("待回复或已回复必须填写明确证据");
+            input.reportValidity();
+            input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+            return;
+          }
+          emit({ operation: "set_stage", job_id: jobKey(job), stage, evidence: evidence || "用户在看板手动确认" });
+        }
+        if (event.target.id === "settings-form") {
+          const form = new FormData(event.target);
+          const list = (name) => String(form.get(name) || "").split("\n").map((item) => item.trim()).filter(Boolean);
+          const minimum = Number(form.get("minimum_score"));
+          const retentionDays = Number(form.get("snapshot_retention_days"));
+          const salaryText = String(form.get("min_salary_k") || "").trim();
+          if (!list("target_roles").length) {
+            const input = event.target.querySelector("[name=target_roles]");
+            input.setCustomValidity("至少填写一个目标岗位方向");
+            input.reportValidity();
+            input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+            return;
+          }
+          if (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 365) {
+            const input = event.target.querySelector("[name=snapshot_retention_days]");
+            input.setCustomValidity("快照保留期限必须是 1–365 的整数天数");
+            input.reportValidity();
+            input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+            return;
+          }
+          emit({
+            operation: "save_settings",
+            target_roles: list("target_roles"), target_keywords: list("target_keywords"), skills: list("skills"),
+            preferred_locations: list("preferred_locations"), acceptable_locations: list("acceptable_locations"),
+            excluded_keywords: list("excluded_keywords"), excluded_companies: arr(currentData.settings?.excluded_companies),
+            minimum_score: Number.isFinite(minimum) ? minimum : 60,
+            min_salary_k: salaryText ? Number(salaryText) : null,
+            snapshot_retention_days: retentionDays,
+            remote_only: form.get("remote_only") === "on"
+          });
+        }
+      });
+    }
+    if (typeof host.onDataChange === "function") {
+      bindControls();
+      const stopData = host.onDataChange((data) => render(data.main || emptyData));
+      const stopStatus = typeof host.onStatusChange === "function" ? host.onStatusChange(renderStatus) : () => {};
+      window.addEventListener("pagehide", () => { stopData(); stopStatus(); }, { once: true });
+    }
+  </script>
+</body>
+</html>

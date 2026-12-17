@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 100 14% 97%;
+    --foreground: 156 24% 13%;
+    --card: 90 20% 99%;
+    --card-foreground: 156 24% 13%;
+    --popover: 90 20% 99%;
+    --popover-foreground: 156 24% 13%;
+    --primary: 158 48% 20%;
+    --primary-foreground: 90 25% 98%;
+    --secondary: 120 12% 93%;
+    --secondary-foreground: 156 24% 18%;
+    --muted: 120 12% 93%;
+    --muted-foreground: 150 7% 40%;
+    --accent: 78 68% 82%;
+    --accent-foreground: 156 35% 16%;
+    --destructive: 4 66% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 120 10% 86%;
+    --input: 120 10% 82%;
+    --ring: 157 46% 32%;
+    --radius: 0.75rem;
+  }
+
+  * { @apply border-border; }
+  html { color-scheme: light; }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100dvh;
+    font-family: "Aptos", "Segoe UI Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "tnum" 1, "cv05" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; }
+  button, a, summary, input[type="range"] { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary, input[type="range"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: #d8ef9f; color: #173f35; }
+  :focus-visible { outline: 3px solid rgba(46, 117, 91, 0.34); outline-offset: 3px; }
+}

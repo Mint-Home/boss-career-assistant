@@ -1,0 +1,17 @@
+{
+  "displayName": "BOSS Career Assistant",
+  "shortDescription": "Use BOSS Career Assistant in Kimi",
+  "longDescription": "Read BOSS Zhipin favorites and interaction metadata, create job-specific resumes from factual source resumes, and recommend or bookmark suitable jobs using preferences and weighted interaction history. A read-only Android App channel merges mobile and PC Web jobs into the same scoring and recommendation workflow.",
+  "developerName": "Local developer",
+  "tryPrompts": [
+    "Initialize my job-search profile",
+    "Create tailored resumes for jobs I have not applied to",
+    "Recommend and bookmark jobs that fit my profile"
+  ],
+  "skillOverrides": {
+    "boss-career-assistant": {
+      "displayName": "BOSS Career Assistant",
+      "description": "Use BOSS Career Assistant in Kimi"
+    }
+  }
+}
