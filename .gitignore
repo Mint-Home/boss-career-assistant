@@ -1,0 +1,38 @@
+# 私人求职资料、聊天元数据、简历输出与证据始终留在本机
+boss-career-data/
+**/boss-career-data/
+
+# 本地运行备份与临时文件
+**/*.runtime-before-*
+**/*.runtime-backup-*
+Temp/
+**/Temp/
+*.log
+*.tmp
+*.temp
+
+# 清理后的公开导出包不嵌套进入仓库
+public-export/
+
+# 依赖、构建与缓存
+node_modules/
+dist/
+dist-ssr/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tsbuildinfo
+
+# 凭据、编辑器与操作系统
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
