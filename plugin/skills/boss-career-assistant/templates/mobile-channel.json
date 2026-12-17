@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "channel": "mobile_app",
+  "transport": "adb_uiautomator",
+  "readOnly": true,
+  "adbPath": null,
+  "deviceSerial": null,
+  "status": "waiting_for_device",
+  "lastCaptureAt": null,
+  "lastImportAt": null,
+  "lastImportCount": 0,
+  "lastError": null
+}

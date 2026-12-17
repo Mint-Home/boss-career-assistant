@@ -1,0 +1,135 @@
+{
+  "candidate": {
+    "display_name": "",
+    "resume_file_stem": "候选人",
+    "contact": {
+      "phone": "",
+      "wechat": "",
+      "birth": "",
+      "email": ""
+    },
+    "greeting": {
+      "background": "",
+      "film_background": "",
+      "strengths": {
+        "film": "",
+        "engine_template": "",
+        "vr": "",
+        "collaboration": "",
+        "ai": ""
+      }
+    }
+  },
+  "portfolio_links": {
+    "技术类岗位（含游戏公司）": "",
+    "游戏公司非技术岗位": "",
+    "非游戏公司设计类岗位": "",
+    "B站": ""
+  },
+  "project_preferences": {
+    "film_projects": []
+  },
+  "target_roles": [],
+  "target_keywords": [],
+  "skills": [],
+  "preferred_locations": [],
+  "acceptable_locations": [],
+  "remote_only": false,
+  "min_salary_k": null,
+  "salary_policy": {
+    "non_intern_min_salary_k": null,
+    "internship_exempt": true,
+    "basis": "salary_upper_bound"
+  },
+  "snapshot_retention_days": 7,
+  "experience_years": null,
+  "excluded_keywords": [],
+  "excluded_companies": [],
+  "chat_history_discovery": {
+    "仅沟通": {
+      "priority": "low",
+      "include_in_preferred_job_pool": false,
+      "expand_related_roles": false
+    },
+    "有交换": {
+      "priority": "high",
+      "include_in_preferred_job_pool": true,
+      "expand_related_roles": true
+    }
+  },
+  "candidate_discovery": {
+    "source": "profile_roles_and_boss_expected_recommendations",
+    "preferred_job_pool_affects_scope": false,
+    "expected_job_recommendations": {
+      "enabled": true,
+      "keywordless": true,
+      "expected_jobs": "read_all_from_account"
+    },
+    "location_scope": "nationwide_keyword_search_plus_account_recommendations",
+    "city_filter_at_search": false,
+    "search_offset": 0,
+    "max_searches_per_run": 32,
+    "keyword_expansion": false,
+    "shortlist_per_query": 1,
+    "detail_limit": 24
+  },
+  "location_scoring": {
+    "preferred": 10,
+    "acceptable": 10,
+    "other": 0
+  },
+  "gap_scoring": {
+    "enabled": true,
+    "max_penalty": 20,
+    "severity_weights": {
+      "critical": 8,
+      "major": 4,
+      "minor": 1,
+      "unconfirmed": 2
+    }
+  },
+  "scoring_weights": {
+    "role": 15,
+    "skills": 25,
+    "keywords": 5,
+    "location": 5,
+    "responsibilities": 25,
+    "domain": 15,
+    "experience": 10
+  },
+  "related_role_scoring": {
+    "enabled": true,
+    "max_bonus": 6,
+    "source_job_exact": 6,
+    "related_role_exact": 4,
+    "related_role_synonym": 2
+  },
+  "large_company_scoring": {
+    "enabled": true,
+    "bonus": 3,
+    "max_bonus": 3,
+    "companies_source": "preferred_companies",
+    "requires_complete_semantic_assessment": true
+  },
+  "preferred_job_pool": [],
+  "recommendation_exclusions": [],
+  "auto_favorite": {
+    "enabled": false,
+    "minimum_score": 60,
+    "batch_limit": 10
+  },
+  "outreach": {
+    "enabled": false,
+    "minimum_score": 60,
+    "require_job_specific_uncontacted_evidence": true,
+    "send_resume_png": true,
+    "send_greeting": true,
+    "send_resume_pdf": true,
+    "pdf_attachment_rotation": {
+      "enabled": true,
+      "strategy": "sequential_slots",
+      "max_attachments": 3,
+      "next_slot": 1
+    }
+  }
+}
