@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 完全虚构的中性示例：仅用于展示模板版式，不包含任何真实候选人资料。 -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示例姓名｜交互设计岗位｜示例公司</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #14141c;
+    --sub: #4a4a56;
+    --faint: #8a8a96;
+    --cyber: #00a8b5;
+    --cyber-dim: #0a7d88;
+    --line: #d6dae0;
+    --chip: #eef4f5;
+  }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 8.6pt;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .mono { font-family: Consolas, "JetBrains Mono", "Courier New", monospace; }
+
+  .page {
+    width: 210mm; height: 297mm;
+    background: #fff;
+    padding: 11mm 13mm 10mm 13mm;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 页眉：中性单页模板，只展示姓名与联系信息。 */
+  .header {
+    position: relative;
+    border-bottom: 1.6pt solid var(--ink);
+    padding-bottom: 8pt;
+    margin-bottom: 9pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    left: 0; bottom: -1.6pt;
+    width: 52pt; height: 1.6pt;
+    background: var(--cyber);
+  }
+  .h-name { display: flex; align-items: baseline; gap: 10pt; }
+  .h-name h1 { font-size: 21pt; font-weight: 800; letter-spacing: 3pt; }
+  .h-info {
+    text-align: right; font-size: 7.2pt; color: var(--sub); line-height: 1.65;
+  }
+  .h-info a { color: var(--cyber-dim); text-decoration: none; }
+
+  /* 连续编号分区 */
+  .sec { margin-bottom: 12pt; }
+  .sec-title {
+    display: flex; align-items: center; gap: 6pt;
+    margin-bottom: 7pt;
+  }
+  .sec-title .idx {
+    font-size: 8pt; font-weight: 700; color: #fff;
+    background: var(--ink);
+    padding: 1pt 5pt 1pt 6pt;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 5pt) 100%, 0 100%);
+    font-family: Consolas, monospace;
+  }
+  .sec-title .t { font-size: 10.5pt; font-weight: 800; letter-spacing: 1.5pt; }
+  .sec-title .rule {
+    flex: 1; height: 0.6pt; background: var(--line);
+    position: relative;
+  }
+  .sec-title .rule::after {
+    content: ""; position: absolute; right: 0; top: -1.2pt;
+    width: 3pt; height: 3pt; background: var(--cyber);
+  }
+
+  /* 项目 */
+  .proj {
+    margin-bottom: 10pt;
+    padding-left: 8pt;
+    border-left: 1.5pt solid var(--ink);
+    position: relative;
+  }
+  .proj::before {
+    content: ""; position: absolute; left: -1.5pt; top: 0;
+    width: 1.5pt; height: 9pt; background: var(--cyber);
+  }
+  .proj:last-child { margin-bottom: 0; }
+  .proj-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .proj-head .p-name { font-weight: 800; font-size: 8.8pt; }
+  .proj-head .p-date { font-size: 7pt; color: var(--faint); font-family: Consolas, monospace; }
+  .p-tags { margin: 2pt 0 2pt; }
+  .p-tags span {
+    display: inline-block; font-size: 6.4pt; font-family: Consolas, monospace;
+    color: var(--cyber-dim); background: var(--chip);
+    border: 0.5pt solid #cfe3e6;
+    padding: 0 4pt; margin-right: 3pt; margin-bottom: 1pt;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4pt), calc(100% - 4pt) 100%, 0 100%);
+  }
+  .proj ul { padding-left: 8pt; }
+  .proj li {
+    list-style: none; position: relative; padding-left: 7pt;
+    font-size: 8.1pt; color: var(--sub); margin-bottom: 2.5pt;
+  }
+  .proj li::before {
+    content: "▸"; position: absolute; left: 0;
+    color: var(--cyber); font-size: 6.5pt;
+  }
+  .proj li b { color: var(--ink); }
+
+  /* 其他项目：弱化简述区，不改变主项目结构。 */
+  .other-projects {
+    margin-top: 6pt;
+    padding-left: 8pt;
+    border-left: 1.5pt solid var(--line);
+  }
+  .other-title {
+    margin-bottom: 2pt;
+    font-size: 7.8pt;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .other-projects p {
+    font-size: 7.7pt;
+    line-height: 1.45;
+    color: var(--sub);
+  }
+  .other-projects p b { color: var(--ink); }
+  .other-separator { color: var(--faint); }
+
+  /* 双栏教育与经历 */
+  .grid2 { display: flex; gap: 14pt; }
+  .grid2 > div { flex: 1; }
+
+  .mini-item { margin-bottom: 6pt; }
+  .mini-item:last-child { margin-bottom: 0; }
+  .mini-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .mini-head .m-name { font-weight: 800; font-size: 8.2pt; }
+  .mini-head .m-date { font-size: 6.8pt; color: var(--faint); font-family: Consolas, monospace; }
+  .mini-sub { font-size: 7.9pt; color: var(--sub); }
+  .mini-detail { font-size: 7.9pt; color: var(--sub); padding-left: 8pt; }
+  .mini-detail li {
+    list-style: none; position: relative; padding-left: 7pt; margin-bottom: 1.5pt;
+  }
+  .mini-detail li::before { content: "▸"; position: absolute; left: 0; color: var(--cyber); font-size: 6.5pt; }
+  .mini-detail li b { color: var(--ink); }
+
+  .skill-wrap { display: flex; flex-wrap: wrap; gap: 2.5pt; margin-bottom: 4pt; }
+  .skill-wrap span {
+    font-size: 6.6pt; font-family: Consolas, monospace;
+    color: var(--ink); background: var(--chip);
+    border: 0.5pt solid #cfe3e6;
+    padding: 0.5pt 4.5pt;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4pt), calc(100% - 4pt) 100%, 0 100%);
+  }
+  .cert-line { font-size: 7.8pt; color: var(--sub); margin-bottom: 2.5pt; }
+  .cert-line b { color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div><div class="h-name"><h1>示例姓名</h1></div></div>
+    <div class="h-info"><div>电话 000-0000-0000 ｜ 微信 example_user ｜ 2000.01</div><div>邮箱 candidate@example.com</div><div>作品 <a href="https://portfolio.example.com">portfolio.example.com</a> ｜ <a href="https://video.example.com/example">video.example.com/example</a></div></div>
+  </header>
+  
+  <section class="sec" data-type="education">
+    <div class="sec-title"><span class="idx">01</span><span class="t">教育背景</span><span class="rule"></span></div>
+    
+    <div class="grid2"><div class="mini-item"><div class="mini-head"><span class="m-name">示例大学</span><span class="m-date">2024.09–2026.06</span></div><div class="mini-sub">设计学院｜交互设计 硕士｜主修：用户体验研究、交互原型、信息设计、可用性评估</div></div><div class="mini-item"><div class="mini-head"><span class="m-name">示例理工学院</span><span class="m-date">2020.09–2024.06</span></div><div class="mini-sub">数字媒体学院｜数字媒体技术 学士｜主修：程序设计、三维图形、视听语言、人机交互</div></div></div>
+    
+  </section>
+  
+  <section class="sec" data-type="projects">
+    <div class="sec-title"><span class="idx">02</span><span class="t">项目开发经历</span><span class="rule"></span></div>
+    
+      
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">交互式叙事原型</span><span class="p-date">2025.03–2025.06｜策划与原型设计</span></div>
+        <div class="p-tags"><span>交互设计</span><span>Unity</span><span>用户测试</span></div>
+        <ul><li><b>体验设计：</b>将叙事需求拆分为分支流程、角色状态与反馈规则，形成可验证的交互方案。</li><li><b>原型验证：</b>组织核心流程原型与任务测试，根据观察记录调整引导和操作反馈。</li></ul>
+      </article>
+      
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">虚拟展览体验</span><span class="p-date">2024.10–2024.12｜空间与内容设计</span></div>
+        <div class="p-tags"><span>空间动线</span><span>3D</span><span>内容策划</span></div>
+        <ul><li><b>空间规划：</b>围绕参观动线组织展陈区域、信息层级与交互节点，输出场景示意和流程文档。</li><li><b>协作交付：</b>与视觉和开发成员对齐资产规范、里程碑与验收清单，推进版本迭代。</li></ul>
+      </article>
+      
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">实时 3D 解谜</span><span class="p-date">2024.04–2024.06｜关卡设计</span></div>
+        <div class="p-tags"><span>关卡</span><span>白盒</span><span>UE</span></div>
+        <ul><li><b>关卡设计：</b>使用白盒验证空间节奏、线索布局与谜题前后置关系，并记录测试问题。</li></ul>
+      </article>
+      
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">数据可视化工具</span><span class="p-date">2023.09–2023.12｜产品设计</span></div>
+        <div class="p-tags"><span>信息架构</span><span>Figma</span></div>
+        <ul><li><b>产品设计：</b>梳理数据字段与查看任务，设计筛选、对比和异常提示的界面流程。</li></ul>
+      </article>
+      
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">移动端任务系统</span><span class="p-date">2023.03–2023.06｜系统设计</span></div>
+        <div class="p-tags"><span>系统规则</span><span>原型</span></div>
+        <ul><li><b>规则梳理：</b>定义任务状态、奖励边界与异常处理，配合流程图和用例完成评审。</li></ul>
+      </article>
+      
+      
+      <aside class="other-projects" aria-label="其他项目">
+        <div class="other-title">其他项目</div>
+        <p><span class="other-item"><b>空间音频实验</b>（声音交互｜2023）：设计声场触发与区域反馈规则，并完成基础听感验证。</span><span class="other-separator">　｜　</span><span class="other-item"><b>服务流程优化</b>（服务设计｜2022）：梳理用户旅程和协作触点，输出流程优化建议与原型。</span></p>
+      </aside>
+      
+    
+  </section>
+  
+  <section class="sec" data-type="columns">
+    <div class="sec-title"><span class="idx">03</span><span class="t">实习 × 活动经历</span><span class="rule"></span></div>
+    
+    <div class="grid2"><div class="mini-item"><div class="mini-head"><span class="m-name">交互设计实习｜示例科技</span></div><ul class="mini-detail"><li>协助整理需求、绘制交互流程并跟进设计验收。</li><li>参与评审记录和版本复盘，维护设计交付清单。</li></ul></div><div class="mini-item"><div class="mini-head"><span class="m-name">跨专业项目协作｜示例工作室</span></div><ul class="mini-detail"><li>协调策划、视觉与开发成员的任务排期。</li><li>组织阶段演示与反馈整理，推进共同交付。</li></ul></div></div>
+    
+  </section>
+  
+  <section class="sec" data-type="highlights">
+    <div class="sec-title"><span class="idx">04</span><span class="t">岗位匹配优势</span><span class="rule"></span></div>
+    
+    <div class="proj"><ul><li><b>研究：</b>能够将观察记录转化为具体问题与迭代任务，不以主观偏好代替验证。</li><li><b>协作：</b>具备跨职能文档、排期和验收实践，能够清晰同步依赖与风险。</li><li><b>表达：</b>通过流程图、原型和评审材料说明设计决策，保持信息结构一致。</li></ul></div>
+    
+  </section>
+  
+  <section class="sec" data-type="skills">
+    <div class="sec-title"><span class="idx">05</span><span class="t">技能栈</span><span class="rule"></span></div>
+    
+      <div class="cert-line"><b>设计与原型</b></div><div class="skill-wrap"><span>Figma</span><span>FigJam</span><span>Photoshop</span><span>Illustrator</span><span>Premiere</span><span>Blender</span></div><div class="cert-line"><b>引擎与协作</b></div><div class="skill-wrap"><span>Unity</span><span>Unreal</span><span>Git</span><span>Notion</span><span>飞书文档</span><span>项目管理</span></div>
+      <div class="cert-line">英语能力证书｜计算机能力证书｜示例奖学金</div>
+    
+  </section>
+  
+</main>
+</body>
+</html>

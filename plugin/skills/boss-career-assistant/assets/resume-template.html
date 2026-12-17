@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }}｜{{ intent }}</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #14141c;
+    --sub: #4a4a56;
+    --faint: #8a8a96;
+    --cyber: #00a8b5;
+    --cyber-dim: #0a7d88;
+    --line: #d6dae0;
+    --chip: #eef4f5;
+  }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 8.6pt;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .mono { font-family: Consolas, "JetBrains Mono", "Courier New", monospace; }
+
+  .page {
+    width: 210mm; height: 297mm;
+    background: #fff;
+    padding: 11mm 13mm 10mm 13mm;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 页眉：中性单页模板，只展示姓名与联系信息。 */
+  .header {
+    position: relative;
+    border-bottom: 1.6pt solid var(--ink);
+    padding-bottom: 8pt;
+    margin-bottom: 9pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    left: 0; bottom: -1.6pt;
+    width: 52pt; height: 1.6pt;
+    background: var(--cyber);
+  }
+  .h-name { display: flex; align-items: baseline; gap: 10pt; }
+  .h-name h1 { font-size: 21pt; font-weight: 800; letter-spacing: 3pt; }
+  .h-info {
+    text-align: right; font-size: 7.2pt; color: var(--sub); line-height: 1.65;
+  }
+  .h-info a { color: var(--cyber-dim); text-decoration: none; }
+
+  /* 连续编号分区 */
+  .sec { margin-bottom: 12pt; }
+  .sec-title {
+    display: flex; align-items: center; gap: 6pt;
+    margin-bottom: 7pt;
+  }
+  .sec-title .idx {
+    font-size: 8pt; font-weight: 700; color: #fff;
+    background: var(--ink);
+    padding: 1pt 5pt 1pt 6pt;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 5pt) 100%, 0 100%);
+    font-family: Consolas, monospace;
+  }
+  .sec-title .t { font-size: 10.5pt; font-weight: 800; letter-spacing: 1.5pt; }
+  .sec-title .rule {
+    flex: 1; height: 0.6pt; background: var(--line);
+    position: relative;
+  }
+  .sec-title .rule::after {
+    content: ""; position: absolute; right: 0; top: -1.2pt;
+    width: 3pt; height: 3pt; background: var(--cyber);
+  }
+
+  /* 项目 */
+  .proj {
+    margin-bottom: 10pt;
+    padding-left: 8pt;
+    border-left: 1.5pt solid var(--ink);
+    position: relative;
+  }
+  .proj::before {
+    content: ""; position: absolute; left: -1.5pt; top: 0;
+    width: 1.5pt; height: 9pt; background: var(--cyber);
+  }
+  .proj:last-child { margin-bottom: 0; }
+  .proj-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .proj-head .p-name { font-weight: 800; font-size: 8.8pt; }
+  .proj-head .p-date { font-size: 7pt; color: var(--faint); font-family: Consolas, monospace; }
+  .p-tags { margin: 2pt 0 2pt; }
+  .p-tags span {
+    display: inline-block; font-size: 6.4pt; font-family: Consolas, monospace;
+    color: var(--cyber-dim); background: var(--chip);
+    border: 0.5pt solid #cfe3e6;
+    padding: 0 4pt; margin-right: 3pt; margin-bottom: 1pt;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4pt), calc(100% - 4pt) 100%, 0 100%);
+  }
+  .proj ul { padding-left: 8pt; }
+  .proj li {
+    list-style: none; position: relative; padding-left: 7pt;
+    font-size: 8.1pt; color: var(--sub); margin-bottom: 2.5pt;
+  }
+  .proj li::before {
+    content: "▸"; position: absolute; left: 0;
+    color: var(--cyber); font-size: 6.5pt;
+  }
+  .proj li b { color: var(--ink); }
+
+  /* 其他项目：弱化简述区，不改变主项目结构。 */
+  .other-projects {
+    margin-top: 6pt;
+    padding-left: 8pt;
+    border-left: 1.5pt solid var(--line);
+  }
+  .other-title {
+    margin-bottom: 2pt;
+    font-size: 7.8pt;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .other-projects p {
+    font-size: 7.7pt;
+    line-height: 1.45;
+    color: var(--sub);
+  }
+  .other-projects p b { color: var(--ink); }
+  .other-separator { color: var(--faint); }
+
+  /* 双栏教育与经历 */
+  .grid2 { display: flex; gap: 14pt; }
+  .grid2 > div { flex: 1; }
+
+  .mini-item { margin-bottom: 6pt; }
+  .mini-item:last-child { margin-bottom: 0; }
+  .mini-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .mini-head .m-name { font-weight: 800; font-size: 8.2pt; }
+  .mini-head .m-date { font-size: 6.8pt; color: var(--faint); font-family: Consolas, monospace; }
+  .mini-sub { font-size: 7.9pt; color: var(--sub); }
+  .mini-detail { font-size: 7.9pt; color: var(--sub); padding-left: 8pt; }
+  .mini-detail li {
+    list-style: none; position: relative; padding-left: 7pt; margin-bottom: 1.5pt;
+  }
+  .mini-detail li::before { content: "▸"; position: absolute; left: 0; color: var(--cyber); font-size: 6.5pt; }
+  .mini-detail li b { color: var(--ink); }
+
+  .skill-wrap { display: flex; flex-wrap: wrap; gap: 2.5pt; margin-bottom: 4pt; }
+  .skill-wrap span {
+    font-size: 6.6pt; font-family: Consolas, monospace;
+    color: var(--ink); background: var(--chip);
+    border: 0.5pt solid #cfe3e6;
+    padding: 0.5pt 4.5pt;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4pt), calc(100% - 4pt) 100%, 0 100%);
+  }
+  .cert-line { font-size: 7.8pt; color: var(--sub); margin-bottom: 2.5pt; }
+  .cert-line b { color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div><div class="h-name"><h1>{{ name }}</h1></div></div>
+    <div class="h-info">{% for line in contact_lines %}<div>{{ line | safe }}</div>{% endfor %}</div>
+  </header>
+  {% for section in sections %}
+  <section class="sec" data-type="{{ section.type }}">
+    <div class="sec-title"><span class="idx">{{ '%02d' % loop.index }}</span><span class="t">{{ section.title }}</span><span class="rule"></span></div>
+    {% if section.type == 'highlights' %}
+    <div class="proj"><ul>{% for item in section["items"] %}<li>{{ item | safe }}</li>{% endfor %}</ul></div>
+    {% elif section.type == 'projects' %}
+      {% for project in section.projects %}
+      <article class="proj">
+        <div class="proj-head"><span class="p-name">{{ project.name }}</span><span class="p-date">{{ project.date }}</span></div>
+        {% if project.tags %}<div class="p-tags">{% for tag in project.tags %}<span>{{ tag }}</span>{% endfor %}</div>{% endif %}
+        <ul>{% for item in project["items"] %}<li>{{ item | safe }}</li>{% endfor %}</ul>
+      </article>
+      {% endfor %}
+      {% if section.otherProjects is defined and section.otherProjects %}
+      <aside class="other-projects" aria-label="其他项目">
+        <div class="other-title">其他项目</div>
+        <p>{% for project in section.otherProjects %}<span class="other-item"><b>{{ project.name }}</b>{% if project.meta %}（{{ project.meta }}）{% endif %}：{{ project.description | safe }}</span>{% if not loop.last %}<span class="other-separator">　｜　</span>{% endif %}{% endfor %}</p>
+      </aside>
+      {% endif %}
+    {% elif section.type == 'columns' %}
+    <div class="grid2">{% for column in section.columns %}<div class="mini-item"><div class="mini-head"><span class="m-name">{{ column.title }}</span></div><ul class="mini-detail">{% for item in column["items"] %}<li>{{ item | safe }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+    {% elif section.type == 'education' %}
+    <div class="grid2">{% for item in section.education %}<div class="mini-item"><div class="mini-head"><span class="m-name">{{ item.school }}</span><span class="m-date">{{ item.date }}</span></div><div class="mini-sub">{{ item.details }}</div></div>{% endfor %}</div>
+    {% elif section.type == 'skills' %}
+      {% for group in section.groups %}<div class="cert-line"><b>{{ group.label }}</b></div><div class="skill-wrap">{% for tag in group.tags %}<span>{{ tag }}</span>{% endfor %}</div>{% endfor %}
+      {% if section.certificates %}<div class="cert-line">{{ section.certificates }}</div>{% endif %}
+    {% else %}{{ raise('Unsupported section type: ' + section.type) }}
+    {% endif %}
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>
